@@ -1,0 +1,20 @@
+# Run from repository root: docker compose --env-file frontend/.env.firebase -f compose.firebase.yaml up --build -d
+# Use an HTTPS reverse proxy in front of port 3000. See FIREBASE_SETUP.md.
+services:
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        BACKEND_PROVIDER: firebase
+        PUBLIC_URL: ${PUBLIC_URL:?Set PUBLIC_URL in frontend/.env.firebase}
+        ADSENSE_CLIENT: ${ADSENSE_CLIENT:-}
+    env_file: ./frontend/.env.firebase
+    environment:
+      BACKEND_PROVIDER: firebase
+    ports:
+      - "127.0.0.1:3000:3000"
+    restart: unless-stopped
+    # If using a local service-account JSON file, mount it read-only and set
+    # GOOGLE_APPLICATION_CREDENTIALS in .env.firebase. Prefer attached identity.
+    # volumes:
+    #   - ./secrets/firebase-admin.json:/run/secrets/firebase-admin.json:ro

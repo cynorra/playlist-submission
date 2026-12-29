@@ -1,0 +1,23 @@
+// One Pexels photo per guide, stored in public/images/guides. Licence: https://www.pexels.com/license/
+export const guideImages:Record<string,{alt:string;credit:string;source:string}>={
+ "where-to-submit-music-free":{alt:"A studio microphone in front of a radio control room",credit:"Pixabay",source:"https://www.pexels.com/photo/grey-condenser-microphone-164755/"},
+ "free-vs-paid-playlist-submission":{alt:"A hand taking notes beside a blue calculator and a laptop",credit:"kaboompics",source:"https://www.pexels.com/photo/a-person-holding-a-pencil-6345291/"},
+ "playlist-submission-guide":{alt:"Hands typing on a laptop beside printed sheet music",credit:"kaboompics",source:"https://www.pexels.com/photo/a-person-using-laptop-7285169/"},
+ "independent-release-checklist":{alt:"A hand marking a date on an October wall calendar",credit:"RDNE Stock project",source:"https://www.pexels.com/photo/person-writing-on-a-calendar-7581018/"},
+ "spotify-editorial-pitch":{alt:"A songwriter holding a guitar next to a laptop and phone on a white desk",credit:"Artem Podrez",source:"https://www.pexels.com/photo/a-guitarist-sitting-behind-a-white-table-with-laptop-4680076/"},
+ "curator-review-workflow":{alt:"A woman in headphones listening closely with a pen in her hand",credit:"Pavel Danilyuk",source:"https://www.pexels.com/photo/woman-in-white-sweater-studying-7120903/"},
+ "find-playlist-curators":{alt:"Hands flipping through a row of vinyl records",credit:"Tima Miroshnichenko",source:"https://www.pexels.com/photo/person-s-hand-on-vinyl-records-6827297/"},
+ "spotify-streams-vs-listeners":{alt:"Commuters in a crowded train carriage, some wearing earphones",credit:"Lola Russian",source:"https://www.pexels.com/photo/people-in-the-subway-train-holding-on-the-handrails-5550765/"},
+ "playlist-description":{alt:"Hands writing in an open blank notebook next to a cup of coffee",credit:"Maria Mileta",source:"https://www.pexels.com/photo/blank-notebook-and-coffee-cup-5357086/"},
+ "spotify-track-link":{alt:"Hands holding a phone with earphones plugged in",credit:"Tima Miroshnichenko",source:"https://www.pexels.com/photo/photo-of-person-holding-a-black-phone-6607481/"},
+ "playlist-promotion-red-flags":{alt:"A magnifying glass held over a printed balance sheet",credit:"RDNE Stock project",source:"https://www.pexels.com/photo/close-up-shot-of-white-paper-7821675/"},
+ "music-press-kit":{alt:"Black and white silhouettes of a band rehearsing",credit:"Karolina",source:"https://www.pexels.com/photo/music-band-during-rehearsal-5929553/"},
+ "playlist-sequencing":{alt:"A hand adjusting an audio mixer under red light",credit:"joshua sanchez",source:"https://www.pexels.com/photo/dj-mixing-at-night-party-in-mexico-city-29263194/"},
+ "spotify-wrong-artist":{alt:"Two hands each holding a similar cassette tape",credit:"cottonbro studio",source:"https://www.pexels.com/photo/person-holding-various-cassette-tapes-3944093/"},
+ "spotify-song-credits":{alt:"An engineer working at a large studio mixing desk",credit:"RDNE Stock project",source:"https://www.pexels.com/photo/person-playing-black-and-white-electric-piano-8197350/"},
+ "spotify-canvas":{alt:"A phone on a small tripod filming an outdoor scene",credit:"Matheus Bertelli",source:"https://www.pexels.com/photo/close-up-photo-of-a-smartphone-on-tripod-stand-mobile-holder-13991797/"},
+ "spotify-artist-bio":{alt:"A singer at a microphone seen from behind against a dark stage",credit:"Mark Neal",source:"https://www.pexels.com/photo/back-view-of-a-singer-in-the-spotlight-7806499/"},
+ "song-split-sheet":{alt:"A guitarist writing lyrics on loose sheets of paper",credit:"SHVETS production",source:"https://www.pexels.com/photo/man-writing-on-white-paper-using-pen-8929485/"},
+ "isrc-codes":{alt:"Rows of labelled cassette tapes stored on wooden shelves",credit:"Mick Haupt",source:"https://www.pexels.com/photo/vintage-videocassettes-collection-8533538/"},
+ "spotify-stream-sources":{alt:"Light trails of traffic splitting along a highway at night",credit:"Pixabay",source:"https://www.pexels.com/photo/time-lapse-photography-of-car-passing-by-the-winding-road-during-nighttime-56891/"},
+};

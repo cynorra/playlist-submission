@@ -1,0 +1,5 @@
+# PlaylistBridge development guidance
+
+Read DESIGN.md and DESIGN_TOOLCHAIN.md before editing UI. Keep existing application routes, API contracts, permissions, tests and truthful platform data intact. Use current package lock and run TypeScript, production build, Django tests, and Playwright after relevant changes. Use the existing Motion engine and theme tokens. Prefer small adapted source components with verified license notices to duplicate component stacks. Verify labels, keyboard navigation, reduced motion, mobile layout and asynchronous errors. Never seed fake public data or add paid placement / guaranteed streams. Do not install external AI services without reviewing their permissions, privacy and authentication requirements.
+
+The user values a distinctive premium 2027+ editorial aesthetic, not a generic AI-generated template. Treat 2027+ as a design goal rather than an official standard. Review source and rendered output using the quality criteria documented in DESIGN_TOOLCHAIN.md.

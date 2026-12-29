@@ -1,0 +1,6 @@
+import {notFound} from "next/navigation";
+import Workspace from "../../components/workspace";
+import {getPublicDirectory} from "../../components/public-data";
+const pages:Record<string,string>={playlists:"Playlist Explorer",discovery:"Discover tracks",artist:"Artist Studio",curator:"Curator Studio",saved:"Saved playlists",collections:"Collections","smart-links":"Smart links & press kit",messages:"Messages",notifications:"Notifications",profile:"Profile",tools:"Music tools",login:"Sign in",join:"Join Playlist Submission"};
+export async function generateMetadata({params}:{params:Promise<{section:string}>}){const {section}=await params;if(!pages[section])return {title:"Page not found",robots:{index:false,follow:true}};let index=false;if(["playlists","discovery"].includes(section)){index=(await getPublicDirectory(section)).count>0}return {title:pages[section],robots:{index,follow:true},...(process.env.PUBLIC_URL?{alternates:{canonical:process.env.PUBLIC_URL.replace(/\/+$/,"")+"/"+section}}:{})}}
+export default async function Page({params}:{params:Promise<{section:string}>}){const {section}=await params;if(!pages[section])notFound();const data=["playlists","discovery"].includes(section)?await getPublicDirectory(section):{results:[]};return <Workspace initial={section} initialItems={data.results}/>}

@@ -1,0 +1,23 @@
+{$DOMAIN} {
+    encode zstd gzip
+    request_body {
+        max_size 512KB
+    }
+    header {
+        -Server
+        X-Content-Type-Options nosniff
+        Referrer-Policy strict-origin-when-cross-origin
+        Permissions-Policy "camera=(), microphone=(), geolocation=()"
+    }
+    handle_path /static/* {
+        root * /static
+        file_server
+    }
+    @backend path /api/* /admin/* /admin
+    handle @backend {
+        reverse_proxy backend:8000
+    }
+    handle {
+        reverse_proxy frontend:3000
+    }
+}

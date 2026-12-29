@@ -1,0 +1,6 @@
+import {canonical} from "../../server/canonical";
+import PublicHeader from "../../components/public-header";
+import PublicFooter from "../../components/public-footer";
+import Link from "next/link";
+export const metadata={...canonical("/community"),title:"Community rules",description:"How to pitch music respectfully, keep playlist decisions independent and report misleading listings on Playlist Submission."};
+export default function Page(){return <><PublicHeader/><article className="article-shell"><Link prefetch={false} href="/">← Playlist Submission</Link><h1>Community rules</h1><h2>Keep editorial decisions independent.</h2><p>No payment for acceptance, guaranteed streams or artificial engagement. No compulsory follows or reciprocal placements.</p><h2>Respect the music and its creators.</h2><p>Share only links you have a right to submit. Do not impersonate artists or curators. Provide accurate playlist information and honest feedback.</p><h2>Keep conversations useful.</h2><p>Send relevant pitches, avoid repeated unsolicited messages, respect declines and never request passwords or financial information. Use the report control on a listing if something is misleading or abusive.</p></article><PublicFooter/></>}

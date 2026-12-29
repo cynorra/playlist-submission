@@ -1,0 +1,46 @@
+{
+  "name": "playlistbridge",
+  "private": true,
+  "version": "5.0.0",
+  "scripts": {
+    "dev": "node scripts/bundle-content.mjs && next dev",
+    "build": "node scripts/bundle-content.mjs && next build",
+    "build:windows": "node scripts/bundle-content.mjs && node --require ./scripts/windows-readlink.cjs ./node_modules/next/dist/bin/next build --webpack",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "test:e2e": "playwright test",
+    "preview": "npm run cf:build && wrangler dev",
+    "deploy": "bash scripts/deploy-cloudflare.sh",
+    "cf:build": "opennextjs-cloudflare build && node scripts/snapshot.mjs"
+  },
+  "dependencies": {
+    "@base-ui/react": "^1.10.0",
+    "@fontsource-variable/manrope": "^6.0.0",
+    "@fontsource-variable/space-grotesk": "^6.0.0",
+    "@opennextjs/cloudflare": "^1.21.2",
+    "clsx": "^2.1.1",
+    "cmdk": "^1.1.1",
+    "embla-carousel-react": "^8.6.0",
+    "lucide-react": "^0.468.0",
+    "marked": "^18.4.4",
+    "motion": "^12.0.0",
+    "next": "^16.5.3",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "recharts": "^3.11.3",
+    "sonner": "^2.0.8",
+    "tailwind-merge": "^3.7.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.58.0",
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^24",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "firebase-admin": "^14.7.0",
+    "tailwindcss": "^4",
+    "typescript": "^5.9.0",
+    "wrangler": "4.169.1"
+  }
+}

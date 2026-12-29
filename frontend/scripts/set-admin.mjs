@@ -1,0 +1,13 @@
+import { getApps,initializeApp,applicationDefault,cert } from 'firebase-admin/app';
+import { getAuth } from 'firebase-admin/auth';
+const project=process.env.FIREBASE_PROJECT_ID;
+if(!project||!process.argv[2]||!['grant','revoke'].includes(process.argv[3]))throw Error('Usage: node scripts/set-admin.mjs email grant|revoke');
+const emulator=Boolean(process.env.FIREBASE_AUTH_EMULATOR_HOST);
+if(emulator&&(!project.startsWith('demo-')||process.env.PB_ALLOW_EMULATORS!=='1'))throw Error('Unsafe emulator configuration');
+const credentials=process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
+initializeApp({projectId:project,...(!emulator?{credential:credentials?cert(JSON.parse(credentials)):applicationDefault()}:{})});
+const auth=getAuth(),user=await auth.getUserByEmail(process.argv[2]);
+if(process.argv[3]==='grant'&&!user.emailVerified&&!emulator)throw Error('Verify administrator email first.');
+const claims={...user.customClaims};if(process.argv[3]==='grant')claims.admin=true;else delete claims.admin;
+await auth.setCustomUserClaims(user.uid,claims);await auth.revokeRefreshTokens(user.uid);
+console.log('Administrator claim updated. Sign in again.');
