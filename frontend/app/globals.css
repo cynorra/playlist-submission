@@ -237,4 +237,8 @@ progress::-webkit-progress-value{background:var(--accent)}
 .guide-tool label{display:block;margin:14px 0;font-weight:700}
 .guide-tool input,.guide-tool textarea{display:block;width:100%;max-width:100%;box-sizing:border-box;font-size:16px;margin-top:6px}
 .guide-tool textarea{resize:vertical}
+.guide-tool select{display:block;width:100%;font-size:16px;margin-top:6px}
+.guide-tool .tool-check{display:flex;gap:10px;align-items:flex-start;font-weight:500}
+.guide-tool .tool-check input{display:inline-block;width:auto;flex:none;margin-top:4px}
+.guide-tool pre{white-space:pre-wrap}
 .guide-tool .tool-output{overflow-wrap:anywhere;font-weight:700}

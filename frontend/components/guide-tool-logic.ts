@@ -11,6 +11,16 @@ export const toolSlugs={
  "song-split-sheet":"Check that the shares add up",
  "spotify-canvas":"Check a Canvas file",
  "spotify-artist-bio":"Count and check your bio",
+ "free-vs-paid-playlist-submission":"Price the same release your way",
+ "curator-review-workflow":"Draft a reply from your decision",
+ "find-playlist-curators":"Score one playlist before you write",
+ "playlist-description":"Build a description from three answers",
+ "playlist-promotion-red-flags":"Paste an offer and see what to question",
+ "music-press-kit":"Order your press page for one reader",
+ "playlist-sequencing":"Which joins to replay after a move",
+ "spotify-wrong-artist":"Write the report",
+ "spotify-stream-sources":"Split your own sources into active and programmed",
+ "spotify-song-credits":"Compare your session sheet with what is shown",
 } as const;
 export type ToolSlug=keyof typeof toolSlugs;
 
@@ -100,4 +110,102 @@ export function checkCanvas(width:number,height:number,seconds:number|null){
  if(height<720||height>1080)notes.push("Height should be between 720 and 1080 pixels.");
  if(seconds!==null&&(seconds<3||seconds>8.05))notes.push("A video Canvas should run from 3 to 8 seconds.");
  return notes;
+}
+
+// Published prices as the comparison guide cites them, checked on 28 December 2026.
+export function priceRelease(curators:number,minutes:number){
+ if(!Number.isInteger(curators)||curators<1||curators>500||!(minutes>0))return null;
+ const usd=(n:number)=>"$"+Math.round(n).toLocaleString("en-US");
+ return [
+  "Groover: "+2*curators+" to "+4*curators+" Grooviz, about €"+2*curators+" to €"+4*curators+" before pack discounts (the higher figure if all are Top Curators).",
+  "SubmitHub premium: "+curators+" to "+4*curators+" credits, roughly "+usd(curators*0.78)+" to "+usd(curators*4)+".",
+  "Playlist Push: not priced per curator. Spotify campaigns start at $280.",
+  "Writing to them yourself: no fee, about "+(curators*minutes/60).toFixed(1)+" hours of listening and writing.",
+ ];
+}
+
+const sentence=(s:string)=>{const t=s.trim().replace(/[.!?]+$/,"");return t?t.charAt(0).toUpperCase()+t.slice(1)+".":""};
+export function draftReply(accept:boolean,heard:string,rule:string,next:string){
+ if(!heard.trim()||(!accept&&!rule.trim()))return "";
+ return accept
+  ?["Accepted.",sentence(heard),next.trim()?sentence(next):""].filter(Boolean).join(" ")
+  :["Thank you for sending this.",sentence(heard),sentence(rule),next.trim()?sentence(next):""].filter(Boolean).join(" ");
+}
+
+export function scorePlaylist(invites:boolean,excluded:boolean,yes:number){
+ if(!invites)return "Skip it. A public playlist without an invitation is not an open inbox.";
+ if(excluded)return "Skip it. The owner's written rule excludes something in your song, whatever the score.";
+ return "Score "+yes+" of 3. "+(yes===3?"Shortlist it, then test your riskiest passage against its calmest or wildest track.":yes===2?"Possible. Listen again at the point you could not answer yes to.":"Weak match. Your time is better spent on another list.");
+}
+
+export function buildDescription(moment:string,sound:string,exclude:string){
+ if(!moment.trim()||!sound.trim())return {text:"",notes:[] as string[]};
+ const text=[sentence(sound),sentence("For "+moment.trim().replace(/^for /i,"")),exclude.trim()?sentence("No "+exclude.trim().replace(/^no /i,"")):""].filter(Boolean).join(" ");
+ const notes:string[]=[];
+ if(/\b(followers?|streams?|placement|viral|best)\b/i.test(text))notes.push("Remove followers, streams, placement and ranking words.");
+ if(/\b20\d\d\b|\b(summer|winter|spring|autumn)\b/i.test(text))notes.push("It has a year or season. Put a reminder to update it.");
+ if(!exclude.trim())notes.push("Say what would not belong, if you would decline a track for it.");
+ return {text,notes};
+}
+
+const flags:[RegExp,string][]=[
+ [/guarant/i,"A guarantee. Nobody can promise what independent listeners will do."],
+ [/\b\d[\d,.]*\s*[km]?\+?\s+(?:[a-z]+\s+){0,2}(streams|plays|listeners|followers|saves)\b/i,"A number of streams, plays or followers tied to the offer."],
+ [/\b(only \d+|last chance|today only|slots? left|hurry|act now|limited time)\b/i,"Urgency. It discourages questions."],
+ [/\b(100%|organic|spotify[- ]safe|real listeners)\b/i,"A safety label the seller gives themselves. Ask how you could check it."],
+ [/\b(placement|placed|added to)\b/i,"Talk of placement. Ask whether a paid track can still be declined."],
+ [/\b(password|login|log in to your)\b/i,"A request for account access. Do not share it."],
+];
+export const checkOffer=(text:string)=>flags.filter(([pattern])=>pattern.test(text)).map(([,note])=>note);
+
+export const pressOrders={
+ "Radio producer":["Title","Link","Running time","Pronunciation","Explicit lyrics","One line a presenter can read","Contact"],
+ "Venue booker":["Title","Live video","Line-up and set length","Technical needs","Past shows","Contact"],
+ "Writer":["Title","Link","Story detail","Short bio","Photos and credit","Release date","Contact"],
+} as const;
+export type Reader=keyof typeof pressOrders;
+export function pressPage(reader:Reader,values:Record<string,string>){
+ return pressOrders[reader].filter(k=>values[k]?.trim()).map(k=>k+": "+values[k].trim()).join("\n\n");
+}
+
+export function joinsAfterMove(tracks:string[],from:number,to:number){
+ if(tracks.length<3||from<0||to<0||from>=tracks.length||to>=tracks.length||from===to)return [];
+ const order=[...tracks],[moved]=order.splice(from,1);order.splice(to,0,moved);
+ const join=(a?:string,b?:string)=>a&&b?a+" → "+b:null;
+ const left=join(tracks[from-1],tracks[from+1]);
+ return [join(order[to-1],moved),join(moved,order[to+1]),left&&left+" (where it used to be)"].filter((x):x is string=>!!x);
+}
+
+export function wrongArtist(branch:"elsewhere"|"stranger"|"split",v:{release:string;shown:string;ours:string;distributor:string}){
+ const {release,shown,ours,distributor}=v;
+ if(!release.trim()||!ours.trim())return "";
+ const via=distributor.trim()?" It was delivered through "+distributor.trim()+".":"";
+ if(branch==="stranger")return "A release that is not ours, "+release.trim()+", appears on our artist page, "+ours.trim()+". Please remove it from our page.";
+ if(branch==="split")return "Our catalogue is split across two pages. "+release.trim()+" shows under "+(shown.trim()||"[other page]")+", but belongs under "+ours.trim()+". Both are the same act. Please move it."+via;
+ return "Our release "+release.trim()+" is showing under "+(shown.trim()||"[wrong page]")+", which is not ours. Our page is "+ours.trim()+"."+via+" Please move the release to our page.";
+}
+
+export const sourceRows:[string,boolean][]=[
+ ["Artist profile and catalog",true],["Listener's own playlists and library",true],["Listener's queue",true],
+ ["Editorial and personalized editorial playlists",false],["Personalized playlists, autoplay and mixes",false],["Other listeners' playlists",false],
+];
+export function splitSources(counts:number[]){
+ const sum=(active:boolean)=>sourceRows.reduce((n,row,i)=>n+(row[1]===active?Math.max(0,counts[i]||0):0),0);
+ const active=sum(true),programmed=sum(false);
+ return {active,programmed,total:active+programmed,share:active+programmed?Math.round(active/(active+programmed)*1000)/10:0};
+}
+
+export function compareCredits(approved:string,shown:string){
+ const parse=(text:string)=>text.split("\n").map(line=>{const i=line.indexOf(":");return i<0?null:{role:line.slice(0,i).trim(),name:line.slice(i+1).trim()}}).filter((x):x is {role:string;name:string}=>!!x&&!!x.role&&!!x.name);
+ const want=parse(approved),have=parse(shown),used=new Set<number>(),changes:string[]=[];
+ const same=(a:string,b:string)=>a.toLowerCase()===b.toLowerCase();
+ // Exact matches first, so one person's correct line is never taken as another's misspelling.
+ const rest=want.filter(w=>{const i=have.findIndex((h,j)=>!used.has(j)&&same(h.role,w.role)&&h.name===w.name);if(i>=0)used.add(i);return i<0});
+ for(const w of rest){
+  const i=have.findIndex((h,j)=>!used.has(j)&&same(h.role,w.role));
+  if(i>=0){used.add(i);changes.push(w.role+" should read “"+w.name+"” (currently “"+have[i].name+"”)")}
+  else changes.push("Add "+w.role.toLowerCase()+": "+w.name);
+ }
+ have.forEach((h,j)=>{if(!used.has(j))changes.push("Check "+h.role.toLowerCase()+": "+h.name+" (shown, but not on the session sheet)")});
+ return {ready:want.length>0,changes};
 }

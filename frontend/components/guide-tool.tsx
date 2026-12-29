@@ -1,7 +1,7 @@
 "use client";
 
 import {useState,type ChangeEvent} from "react";
-import {checkBio,checkCanvas,checklistDates,checkIsrc,checkLink,checkPitch,comparePeriods,editorialDates,shiftDate,showDate,splitTotal,toolSlugs,type ToolSlug} from "./guide-tool-logic";
+import {buildDescription,checkOffer,compareCredits,draftReply,joinsAfterMove,pressOrders,pressPage,priceRelease,scorePlaylist,sourceRows,splitSources,wrongArtist,type Reader,checkBio,checkCanvas,checklistDates,checkIsrc,checkLink,checkPitch,comparePeriods,editorialDates,shiftDate,showDate,splitTotal,toolSlugs,type ToolSlug} from "./guide-tool-logic";
 
 function Dates({steps}:{steps:[string,number][]}){
  const [release,setRelease]=useState("");
@@ -65,6 +65,113 @@ function Canvas(){
  </>;
 }
 
+const Field=({label,value,set,rows}:{label:string;value:string;set:(v:string)=>void;rows?:number})=>
+ <label>{label}{rows?<textarea rows={rows} value={value} onChange={e=>set(e.target.value)}/>:<input value={value} onChange={e=>set(e.target.value)}/>}</label>;
+const List=({items}:{items:string[]})=><ul>{items.map((n,i)=><li key={i}>{n}</li>)}</ul>;
+const Out=({text}:{text:string})=><div role="status">{text&&<><p className="tool-output">{text}</p><p className="muted">{text.length.toLocaleString("en-US")} characters. Select the text to copy it.</p></>}</div>;
+function useFields(){const [v,setV]=useState<Record<string,string>>({});return [v,(k:string)=>({value:v[k]||"",set:(x:string)=>setV(old=>({...old,[k]:x}))})] as const}
+
+function Price(){
+ const [v,f]=useFields();
+ const lines=priceRelease(Number(v.n),Number(v.m||15));
+ return <>
+  <Field label="How many curators should hear the song? (1 to 500)" {...f("n")}/>
+  <Field label="Minutes you would spend on each yourself (15 if empty)" {...f("m")}/>
+  <div role="status">{lines&&<><List items={lines}/><p className="muted">Prices as published on 28 December 2026. Open the sources below before paying.</p></>}</div>
+ </>;
+}
+
+function Reply(){
+ const [v,f]=useFields();const [accept,setAccept]=useState(false);
+ return <>
+  <label>Decision<select value={accept?"a":"d"} onChange={e=>setAccept(e.target.value==="a")}><option value="d">Decline</option><option value="a">Accept</option></select></label>
+  <Field label="What you heard, with a time if you can" {...f("heard")}/>
+  {!accept&&<Field label="The rule in your brief that it meets" {...f("rule")}/>}
+  <Field label={accept?"Where and when it goes in":"What you would welcome instead (only if true)"} {...f("next")}/>
+  <Out text={draftReply(accept,v.heard||"",v.rule||"",v.next||"")}/>
+ </>;
+}
+
+function Score(){
+ const [on,setOn]=useState<boolean[]>([false,false,false,false,false]);
+ const questions=["The owner invites submissions","Their written rules exclude something in my song","My opening would suit the list","My loudest or fullest part would suit it","It was updated in the last few months"];
+ return <>
+  {questions.map((q,i)=><label key={q} className="tool-check"><input type="checkbox" checked={on[i]} onChange={()=>setOn(on.map((x,j)=>j===i?!x:x))}/>{q}</label>)}
+  <div role="status"><p>{scorePlaylist(on[0],on[1],on.slice(2).filter(Boolean).length)}</p></div>
+ </>;
+}
+
+function Description(){
+ const [v,f]=useFields();const result=buildDescription(v.moment||"",v.sound||"",v.exclude||"");
+ return <>
+  <Field label="When would someone press play? (a slow breakfast)" {...f("moment")}/>
+  <Field label="What does it sound like? (soft piano and small ensembles)" {...f("sound")}/>
+  <Field label="What would not belong? (sung words)" {...f("exclude")}/>
+  <Out text={result.text}/>{result.notes.length>0&&<List items={result.notes}/>}
+ </>;
+}
+
+function Offer(){
+ const [text,setText]=useState("");const notes=checkOffer(text);
+ return <>
+  <Field label="Paste the message" rows={6} value={text} set={setText}/>
+  <div role="status">{text.trim()&&(notes.length?<List items={notes}/>:<p>None of the common phrases found. That does not make it safe: ask the questions in this guide.</p>)}</div>
+ </>;
+}
+
+function Press(){
+ const [v,f]=useFields();const [reader,setReader]=useState<Reader>("Writer");
+ return <>
+  <label>Who is it for?<select value={reader} onChange={e=>setReader(e.target.value as Reader)}>{Object.keys(pressOrders).map(k=><option key={k}>{k}</option>)}</select></label>
+  {pressOrders[reader].map(k=><Field key={k} label={k} {...f(k)}/>)}
+  <Out text={pressPage(reader,v)}/>
+ </>;
+}
+
+function Joins(){
+ const [v,f]=useFields();
+ const tracks=(v.list||"").split("\n").map(t=>t.trim()).filter(Boolean);
+ const joins=joinsAfterMove(tracks,Number(v.from)-1,Number(v.to)-1);
+ return <>
+  <Field label="Current order, one song per line" rows={6} {...f("list")}/>
+  <Field label="Position of the song you are moving (number)" {...f("from")}/>
+  <Field label="Position it should end up in (number)" {...f("to")}/>
+  <div role="status">{joins.length>0&&<><p>Replay these joins:</p><List items={joins}/></>}</div>
+ </>;
+}
+
+function Report(){
+ const [v,f]=useFields();const [branch,setBranch]=useState<"elsewhere"|"stranger"|"split">("elsewhere");
+ return <>
+  <label>What is wrong?<select value={branch} onChange={e=>setBranch(e.target.value as typeof branch)}><option value="elsewhere">My release is on someone else&apos;s page</option><option value="stranger">A stranger&apos;s release is on my page</option><option value="split">My songs are split across two pages</option></select></label>
+  <Field label="Link to the affected release" {...f("release")}/>
+  {branch!=="stranger"&&<Field label="Link to the page it shows under now" {...f("shown")}/>}
+  <Field label="Link to your artist page" {...f("ours")}/>
+  <Field label="Distributor and reference (optional)" {...f("distributor")}/>
+  <Out text={wrongArtist(branch,{release:v.release||"",shown:v.shown||"",ours:v.ours||"",distributor:v.distributor||""})}/>
+ </>;
+}
+
+function Sources(){
+ const [v,setV]=useState<string[]>(sourceRows.map(()=>""));
+ const r=splitSources(v.map(Number));
+ return <>
+  {sourceRows.map(([label],i)=><label key={label}>{label}, streams<input type="number" min="0" inputMode="numeric" value={v[i]} onChange={e=>setV(v.map((x,j)=>j===i?e.target.value:x))}/></label>)}
+  <div role="status">{r.total>0&&<p>Active {r.active}, programmed {r.programmed}, total {r.total}. {r.total<50?"With fewer than about fifty plays, keep the counts and leave the percentage out.":"Active share "+r.share+"%."}</p>}</div>
+ </>;
+}
+
+function Credits(){
+ const [v,f]=useFields();const r=compareCredits(v.want||"",v.have||"");
+ const message=r.ready&&r.changes.length?"Track: [track link]\nPlease resend metadata with these corrections:\n"+r.changes.filter(c=>!c.startsWith("Check ")).map((c,i)=>i+1+". "+c).join("\n"):"";
+ return <>
+  <Field label="Approved session sheet, one “Role: Name” per line" rows={5} {...f("want")}/>
+  <Field label="Credits shown now, same format" rows={5} {...f("have")}/>
+  <div role="status">{r.ready&&(r.changes.length?<List items={r.changes}/>:<p>The two lists match.</p>)}</div>
+  {message.includes("\n1. ")&&<pre className="tool-output">{message}</pre>}
+ </>;
+}
+
 function body(slug:ToolSlug){
  switch(slug){
   case "playlist-submission-guide":return <Text label="Your pitch" rows={6} limit={1000} check={checkPitch}/>;
@@ -76,6 +183,16 @@ function body(slug:ToolSlug){
   case "spotify-streams-vs-listeners":return <Periods/>;
   case "song-split-sheet":return <Splits/>;
   case "spotify-canvas":return <Canvas/>;
+  case "free-vs-paid-playlist-submission":return <Price/>;
+  case "curator-review-workflow":return <Reply/>;
+  case "find-playlist-curators":return <Score/>;
+  case "playlist-description":return <Description/>;
+  case "playlist-promotion-red-flags":return <Offer/>;
+  case "music-press-kit":return <Press/>;
+  case "playlist-sequencing":return <Joins/>;
+  case "spotify-wrong-artist":return <Report/>;
+  case "spotify-stream-sources":return <Sources/>;
+  case "spotify-song-credits":return <Credits/>;
  }
 }
 
