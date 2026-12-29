@@ -47,6 +47,7 @@ export default async function Page(props: Props) {
     inLanguage: "en",
     wordCount: body.words,
     author: publisher,
+    editor: {"@type": "Person", name: "Eren Şimşir", ...(base ? {url: base + "/about"} : {})},
     publisher,
     mainEntityOfPage: url,
     ...(base ? {image: base + "/images/guides/" + g.slug + ".jpg"} : {}),
@@ -66,7 +67,7 @@ export default async function Page(props: Props) {
       <Link prefetch={false} href="/guides">← All guides</Link>
       <article>
         <h1>{g.title}</h1>
-        <p className="guide-meta">{g.category} · By <Link href="/about">Playlist Submission</Link>{g.published && <> · <time dateTime={g.published}>{new Date(g.published + "T00:00:00Z").toLocaleDateString("en-US", {dateStyle: "long", timeZone: "UTC"})}</time></>}</p>
+        <p className="guide-meta">{g.category} · Edited by <Link href="/about">Eren Şimşir</Link>{g.published && <> · <time dateTime={g.published}>{new Date(g.published + "T00:00:00Z").toLocaleDateString("en-US", {dateStyle: "long", timeZone: "UTC"})}</time></>}</p>
         <figure className="guide-photo">
           <img src={"/images/guides/" + g.slug + ".jpg"} alt={photo.alt} width={1200} height={675} fetchPriority="high"/>
           <figcaption>Photo: <a href={photo.source} target="_blank" rel="noopener noreferrer">{photo.credit} / Pexels</a></figcaption>

@@ -12,7 +12,7 @@ export default function Page(){return <LegalPage title="Editorial policy" update
 <h2>Examples</h2>
 <p>Artists, songs, playlists, messages and numbers used as examples are invented and described that way. They are not case studies, customer stories or measured results.</p>
 <h2>Who is responsible</h2>
-<p>Cynora operates Playlist Submission and is responsible for what the guides say, including their mistakes.</p>
+<p>Eren Şimşir edits the guides. Cynora operates Playlist Submission and is responsible for what they say, including their mistakes.</p>
 <h2>Tools inside guides</h2>
 <p>The checkers and calculators apply the rules described in the guide around them. They run in your browser. A clean result means none of those rules was broken; it is not an approval by Spotify, a curator or anyone else.</p>
 <h2>Money and influence</h2>

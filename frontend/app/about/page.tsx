@@ -7,6 +7,8 @@ export const metadata={...canonical("/about"),title:"About Playlist Submission",
 
 export default function Page(){return <LegalPage title="Music discovery, built around people.">
 <p>Playlist Submission, operated by Cynora, is an independent, free meeting place where artists find playlist curators and curators find new music that suits their listeners. It exists because the usual alternatives are unanswered messages on one side and paid offers that promise plays on the other.</p>
+<h2>Who is behind it</h2>
+<p>Playlist Submission is built and edited by Eren Şimşir. Eren started it after seeing how large the music industry is, and wanted independent artists to have a free way of reaching playlist curators within it.</p>
 <h2>Why we built it</h2>
 <p>Before building this site we tried several playlist submission services ourselves. The ones we tried expected payment, and some of what we saw left us doubting that real listeners were behind the numbers. So this site charges nothing to submit, sells no positions and never creates plays. It cannot check how every curator’s audience listens, which is why listings in the directory can be reported.{publishedGuides().some(g=>g.slug==="free-vs-paid-playlist-submission")&&<> Our <Link href="/guides/free-vs-paid-playlist-submission">comparison of free and paid submission</Link> sets out what other services publish about their prices and terms.</>}</p>
 <h2>How it works</h2>
