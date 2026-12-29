@@ -14,8 +14,8 @@
     "run_worker_first": ["/*", "!/_next/static/*"]
   },
   "observability": { "enabled": true },
-  // Firestore is in nam5 (US). A request makes several round trips to it, so run the Worker beside it.
-  "placement": { "region": "gcp:us-central1" },
+  // Firestore is in europe-west3 (Frankfurt). A request makes several round trips to it, so run the Worker beside it.
+  "placement": { "region": "gcp:europe-west3" },
   // Public settings only. The service account key is a secret: npx wrangler secret put FIREBASE_SERVICE_ACCOUNT_JSON
   "vars": {
     "BACKEND_PROVIDER": "firebase",
