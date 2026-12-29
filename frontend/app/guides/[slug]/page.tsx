@@ -8,6 +8,7 @@ import {worksheets} from "../../../server/content.generated";
 import {renderGuide} from "../../../server/guide-render";
 import {canonical,origin} from "../../../server/canonical";
 import GuideWorksheet from "../../../components/guide-worksheet";
+import GuideTool from "../../../components/guide-tool";
 import {guideImages} from "../../../components/guide-images";
 
 type Props = {params: Promise<{slug: string}>};
@@ -71,6 +72,7 @@ export default async function Page(props: Props) {
           <figcaption>Photo: <a href={photo.source} target="_blank" rel="noopener noreferrer">{photo.credit} / Pexels</a></figcaption>
         </figure>
         <div className="guide-body" dangerouslySetInnerHTML={{__html: body.before}}/>
+        <GuideTool key={g.slug} slug={g.slug}/>
         {template !== null && <>
           <h2>{template.split(/\r?\n/)[0].replace(/^Playlist Submission \| /, "")}</h2>
           <GuideWorksheet key={g.slug} slug={g.slug} template={template}/>

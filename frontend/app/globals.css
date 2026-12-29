@@ -232,3 +232,9 @@ progress::-webkit-progress-value{background:var(--accent)}
 .public-header nav>a:not(.primary){display:inline-flex;align-items:center;min-height:32px;min-width:32px}
 .send-today ul{list-style:none;padding:0;margin:18px 0;border-top:1px solid var(--border)}.send-today li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 18px;padding:14px 0;border-bottom:1px solid var(--border)}.send-today li a{display:inline-flex;align-items:center;gap:6px;font-weight:700;min-height:24px}.send-today li span{color:var(--muted)}.send-today>p{max-width:70ch}
 .send-today{scroll-margin-top:80px}.send-today h2{margin-bottom:10px}.send-today>p:last-of-type{margin-bottom:14px}
+
+.guide-tool{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:4px 18px 18px;margin:32px 0}
+.guide-tool label{display:block;margin:14px 0;font-weight:700}
+.guide-tool input,.guide-tool textarea{display:block;width:100%;max-width:100%;box-sizing:border-box;font-size:16px;margin-top:6px}
+.guide-tool textarea{resize:vertical}
+.guide-tool .tool-output{overflow-wrap:anywhere;font-weight:700}
