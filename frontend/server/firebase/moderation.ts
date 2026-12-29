@@ -1,6 +1,7 @@
 import "server-only";
 import {z} from "zod";
 import {active,data,eq,fail,firebase,get,lock,lockFree,must,newId,notice,numeric,owned,page,parse,query,ref,stamp,str,unlock,verified,type Row} from "./core";
+import {review} from "./edits";
 export async function verify(id:number,body:Row,u:Row){
  verified(u);const evidence=parse(str(1500,10),body.evidence);
  return firebase().db.runTransaction(async tx=>{await active(tx,u);const p=owned(await must("playlists",id,tx),u);if(p.verified||p.hidden)fail(400,"Playlist is already verified or restricted.");
@@ -16,11 +17,13 @@ export async function adminList(p:URLSearchParams,u:Row){
  const kind=p.get("kind");
  if(kind==="reports")return page(eq("reports","resolved",false),p);
  if(kind==="verifications")return page(eq("verifications","status","pending"),p);
+ if(kind==="edits")return page(eq("edit_posts","status","pending"),p);
  fail(400,"Invalid moderation queue.")
 }
 export async function resolve(body:Row,u:Row){
  if(!u.admin)fail(403,"Administrator access required.");
- const kind=parse(z.enum(["reports","verifications"]),body.kind),id=numeric(body.id),decision=parse(z.enum(["dismiss","hide","approve","reject"]),body.decision),note=parse(str(1000),body.note??"");
+ const kind=parse(z.enum(["reports","verifications","edits"]),body.kind),id=numeric(body.id),decision=parse(z.enum(["dismiss","hide","approve","reject"]),body.decision),note=parse(str(1000),body.note??"");
+ if(kind==="edits")return review(id,decision,note,u);
  return firebase().db.runTransaction(async tx=>{await active(tx,u);const row=await must(kind,id,tx);
  if(kind==="verifications"){
   if(!["approve","reject"].includes(decision)||row.status!=="pending")fail(400,"Invalid or closed decision.");

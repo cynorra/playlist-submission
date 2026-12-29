@@ -93,7 +93,7 @@ export function connect(config:Config){
   async delete(){await commit([write.delete(this)])}
  }
 
- const operators:Record<string,string>={"==":"EQUAL","<":"LESS_THAN","array-contains":"ARRAY_CONTAINS"};
+ const operators:Record<string,string>={"==":"EQUAL","<":"LESS_THAN",">":"GREATER_THAN","array-contains":"ARRAY_CONTAINS"};
  type Parts={filters:Json[];order:Json[];limit?:number;offset?:number};
  class Query{
   constructor(public collectionId:string,protected parts:Parts={filters:[],order:[]}){}

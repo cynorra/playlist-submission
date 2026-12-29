@@ -56,7 +56,7 @@ export async function reset(body:Row){const oobCode=parse(str(2048,1),body.token
 async function checkPassword(body:Row,u:Row){const password=parse(z.string().min(1).max(128),body.password);try{const result=await authRest("signInWithPassword",{email:u.email,password,returnSecureToken:true});if(result.localId!==u.uid)fail(403,"Current password is incorrect.")}catch(e:any){if(e.status===429||e.status===503)throw e;fail(403,"Current password is incorrect.")}}
 const accountQueries=(id:number)=>({
  playlists:eq("playlists","owner",id),tracks:eq("tracks","owner",id),submissions:query("submissions").where("parties","array-contains",id),messages:query("messages").where("parties","array-contains",id),
- favorites:eq("favorites","user",id),following:eq("follows","user",id),followers:eq("follows","target",id),collections:eq("collections","owner",id),smart_links:eq("smart_links","owner",id),notifications:eq("notifications","user",id),reports:eq("reports","reporter",id),verifications:eq("verifications","owner",id)
+ favorites:eq("favorites","user",id),following:eq("follows","user",id),followers:eq("follows","target",id),collections:eq("collections","owner",id),smart_links:eq("smart_links","owner",id),notifications:eq("notifications","user",id),reports:eq("reports","reporter",id),verifications:eq("verifications","owner",id),edit_posts:eq("edit_posts","user",id),edit_features:eq("edit_features","user",id),edit_scores:eq("edit_scores","user",id),track_votes:eq("track_votes","user",id),track_listens:eq("track_listens","user",id)
 });
 export async function exportAccount(body:Row,u:Row){
  await checkPassword(body,u);const qs=accountQueries(u.id);const entries=await Promise.all(Object.entries(qs).map(async ([name,q])=>[name,await data(q)] as const));
@@ -85,6 +85,7 @@ export async function deleteAccount(body:Row,u:Row){
  await clean(qs.submissions,r=>["submission:"+r.track+":"+r.playlist]);await clean(qs.messages);await clean(qs.favorites);await clean(qs.following);await clean(qs.followers);
  await clean(qs.collections,r=>["collection:"+u.id+":"+r.title.toLowerCase()]);await clean(qs.smart_links,r=>["slug:"+r.slug]);await clean(qs.notifications);
  await clean(qs.reports,r=>["report:"+r.reporter+":"+r.kind+":"+r.target]);await clean(qs.verifications,r=>["verification:"+r.playlist]);
+ await clean(qs.edit_posts,r=>r.status==="rejected"?[]:[r.key]);await clean(qs.edit_features);await clean(qs.edit_scores);await clean(qs.track_votes);await clean(qs.track_listens);
  await clean(qs.playlists,r=>["playlist:"+r.spotify_url]);await clean(qs.tracks,r=>["track:"+u.id+":"+r.spotify_url]);
  // Auth has no Firestore distributed transaction. If final cleanup fails, inert profile can be purged by operator.
  await auth.deleteUser(u.uid);const finish=db.batch();finish.delete(ref("identities",u.uid));finish.delete(ref("profiles",u.id));finish.delete(keyRef(usernameKey(u.username)));await finish.commit();

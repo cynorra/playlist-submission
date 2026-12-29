@@ -4,6 +4,8 @@ import * as c from "./content";
 import * as a from "./activity";
 import * as l from "./library";
 import * as m from "./moderation";
+import * as e from "./edits";
+import * as v from "./votes";
 import * as accounts from "./accounts";
 export type Result={body:unknown;status?:number;idToken?:string;clearSession?:boolean};
 const ok=(body:unknown,status=200):Result=>({body,status});
@@ -41,7 +43,19 @@ export async function dispatch(path:string[],method:string,p:URLSearchParams,bod
   fail(404,"Not found.");
  }
  if(method==="GET"&&["profiles","public-links","indexable-content"].includes(name))return ok(await publicRead(path,p));
+ if(name==="edits"&&!id&&method==="GET")return ok(await e.board());
+ if(name==="rate"&&!id&&method==="GET")return ok(await v.ballot(u));
  const user=requireUser(u);
+ if(name==="edits"&&!action){
+  if(id==="mine"&&method==="GET")return ok(await e.mine(user));
+  if(id==="submit"&&method==="POST")return ok(await e.submit(body,user),201);
+  if(id==="feature"&&method==="POST")return ok(await e.feature(body,user),201);
+  if(id==="remove"&&method==="POST")return ok(await e.unfeature(body,user));
+ }
+ if(name==="rate"&&!action&&method==="POST"){
+  if(id==="start")return ok(await v.start(body,user));
+  if(id==="vote")return ok(await v.vote(body,user),201);
+ }
  if(name==="profile"&&!id&&method==="PATCH")return ok(await accounts.updateProfile(body,user));
  if(name==="submissions"){
   if(!id&&method==="GET")return ok(await a.submissions(p,user));

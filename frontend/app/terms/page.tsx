@@ -14,8 +14,10 @@ export default function Page(){return <LegalPage title="Terms of use" updated="D
 <h2>What you publish</h2>
 <p>You keep your rights in what you post. You allow us to store and display it as needed to run the service. Only publish links, text and evidence you are entitled to share.</p>
 <h2>Not allowed</h2>
-<ul><li>Asking for or offering payment for placement or review.</li><li>Artificial streaming, bots or engagement trading.</li><li>Impersonation, harassment, spam or scraping the service.</li><li>Uploading unlawful or infringing content, or attempting to break security.</li></ul>
+<ul><li>Asking for or offering payment for placement or review.</li><li>Artificial streaming, bots, or trading follows, streams, likes or placements.</li><li>Impersonation, harassment, spam or scraping the service.</li><li>Uploading unlawful or infringing content, or attempting to break security.</li></ul>
 <p>The <Link href="/community">community rules</Link> form part of these terms.</p>
+<h2>Sharing points</h2>
+<p>Members can make short videos with a featured track and earn points after a moderator checks the link. Points have no cash value, cannot be sold or transferred, and only buy a temporary spot on the <Link href="/edits">Edits page</Link>. They never buy a playlist place, a curator review, streams or followers. Every video must say that it is part of a sharing campaign, for example with #ad, and follow the rules of the platform it is posted on. Featuring a track means you control it and allow members to use it in those videos. Invite points are given once, when the invited person’s first video is approved; inviting your own extra accounts is not allowed. Rating songs earns no points. We may reject a video, remove points earned by breaking these rules or end the programme.</p>
 <h2>Curator decisions</h2>
 <p>Curators keep full editorial control. An acceptance records a decision; it does not add music to a playlist automatically, and it can be followed or changed only by the curator on Spotify.</p>
 <h2>Moderation</h2>
