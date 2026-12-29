@@ -194,8 +194,8 @@ export function connect(config:Config){
   deleteUser:async(uid:string)=>{await identity("/accounts:delete",{localId:uid})},
   verifyIdToken:(token:string)=>verifyToken(token,"https://securetoken.google.com/","https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com","auth/id-token-expired"),
   async verifySessionCookie(cookie:string,checkRevoked:boolean){
-   const claims=await verifyToken(cookie,"https://session.firebase.google.com/","https://www.googleapis.com/identitytoolkit/v3/relyingparty/publicKeys","auth/session-cookie-expired");
-   if(checkRevoked){const user=await lookup({localId:[claims.uid]});if(user.disabled)throw authError("auth/user-disabled");if(claims.auth_time<user.validSince)throw authError("auth/session-cookie-revoked")}
+   const claims:Json=await verifyToken(cookie,"https://session.firebase.google.com/","https://www.googleapis.com/identitytoolkit/v3/relyingparty/publicKeys","auth/session-cookie-expired");
+   if(checkRevoked){const user=await lookup({localId:[claims.uid]});if(user.disabled)throw authError("auth/user-disabled");if(claims.auth_time<user.validSince)throw authError("auth/session-cookie-revoked");claims.user=user}
    return claims;
   },
   createSessionCookie:async(idToken:string,{expiresIn}:{expiresIn:number}):Promise<string>=>(await identity(":createSessionCookie",{idToken,validDuration:String(Math.floor(expiresIn/1000))})).sessionCookie,

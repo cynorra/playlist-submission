@@ -79,7 +79,8 @@ export async function sessionUser(token:string|undefined,includeInactive=false):
  const {auth}=firebase();let decoded;try{decoded=await auth.verifySessionCookie(token,true)}catch(e:any){if(["auth/session-cookie-expired","auth/session-cookie-revoked","auth/invalid-session-cookie","auth/argument-error","auth/user-disabled","auth/user-not-found","auth/invalid-argument"].includes(e.code))return null;throw e}
  const identity=await get("identities",decoded.uid);if(!identity)return null;
  const profile=await get("profiles",identity.id);if(!profile||(!profile.active&&!includeInactive)||profile.uid!==decoded.uid)return null;
- const user=await auth.getUser(decoded.uid);
+ // The revocation check above already fetched the account.
+ const user=decoded.user;
  if(user.disabled&&!includeInactive)return null;
  return {...profile,email:user.email||"",email_verified:user.emailVerified,verification_required:process.env.REQUIRE_VERIFIED_EMAIL!=="0",admin:user.customClaims?.admin===true};
 }
