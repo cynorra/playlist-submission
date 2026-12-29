@@ -58,8 +58,8 @@ Keep a list with the station, date, version and what you sent. KEXP says plainly
 
 ## Sources
 
-- [Spotify for Artists: pitching music to playlist editors](https://support.spotify.com/us/artists/article/pitching-music-to-playlist-editors/)
+- [Spotify for Artists: pitching music to playlist editors](https://support.spotify.com/us/artists/article/pitching-music-and-videos-to-playlist-editors/)
 - [Apple Music Connect: Apple Music Pitch](https://musicconnect.apple.com/support/5575-apple-music-pitch)
-- [BBC: how to upload to BBC Introducing](https://www.bbc.co.uk/programmes/articles/2RcttrRl4jwFHy4338zVV0s/a-guide-to-uploading-to-bbc-introducing)
+- [BBC: how to upload to BBC Introducing](https://www.bbc.co.uk/articles/cvg431zy5lwo)
 - [KEXP: submission guidelines](https://kexp.org/about/submission-guidelines)
 - [KUTX: submit your music](https://kutx.org/submit-your-music/)
