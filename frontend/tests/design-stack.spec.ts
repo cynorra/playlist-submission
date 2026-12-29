@@ -1,7 +1,8 @@
 import {test,expect} from "@playwright/test";
 test("global command search and mobile genre rail",async({page})=>{
  // The genre rail appears once the directory has a listing, so publish one first.
- await page.goto("/");
+ // Wait for the page's own session request: a parallel first request would replace the CSRF cookie.
+ await page.goto("/",{waitUntil:"networkidle"});
  await page.evaluate(async()=>{const s=await (await fetch("/api/session/")).json();const name="rail_"+Date.now().toString(36);const post=async(path:string,data:unknown,csrf:string)=>{const r=await fetch("/api/"+path,{method:"POST",headers:{"Content-Type":"application/json","X-CSRFToken":csrf},body:JSON.stringify(data)});if(!r.ok)throw new Error(path+" "+r.status);return r.json()};const u=await post("register/",{username:name,email:name+"@example.test",password:"Unique-Rail-Password-932!",curator:true},s.csrf);await post("playlists/",{title:"Rail playlist",genre:"Indie",spotify_url:"https://open.spotify.com/playlist/"+name.replace("_","").padEnd(22,"r")},u.csrf);await post("logout/",{},u.csrf)});
  await page.context().clearCookies();
  await page.goto("/");

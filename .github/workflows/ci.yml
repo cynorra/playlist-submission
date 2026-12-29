@@ -14,7 +14,9 @@ jobs:
         working-directory: backend
       - run: DEBUG=1 python manage.py makemigrations --check --dry-run
         working-directory: backend
+      # Canonicals and guide dates are baked in at build time, so they must match scripts/test-firebase.sh.
       - run: npm ci && npm run typecheck && npm run build && npx playwright install --with-deps chromium
+        env: {PUBLIC_URL: 'http://127.0.0.1:3000', GUIDES_LAUNCH_DATE: '2026-12-01'}
         working-directory: frontend
       - uses: actions/setup-java@v4
         with: {distribution: temurin, java-version: '21'}
