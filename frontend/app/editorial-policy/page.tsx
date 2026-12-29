@@ -11,6 +11,10 @@ export default function Page(){return <LegalPage title="Editorial policy" update
 <p>Statements about how a platform, standard or law works link to the page they come from, preferably the operator's own documentation. Platforms change their screens and rules, so check the linked page before acting on a deadline or a file specification.</p>
 <h2>Examples</h2>
 <p>Artists, songs, playlists, messages and numbers used as examples are invented and described that way. They are not case studies, customer stories or measured results.</p>
+<h2>Who is responsible</h2>
+<p>Cynora operates Playlist Submission and is responsible for what the guides say, including their mistakes.</p>
+<h2>Tools inside guides</h2>
+<p>The checkers and calculators apply the rules described in the guide around them. They run in your browser. A clean result means none of those rules was broken; it is not an approval by Spotify, a curator or anyone else.</p>
 <h2>Money and influence</h2>
 <p>Nobody can pay to appear in a guide, and guides do not recommend paid playlist placement. If the site shows advertising, it is kept separate from the text and does not decide what we write.</p>
 <h2>Not professional advice</h2>
