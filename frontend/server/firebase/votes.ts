@@ -27,7 +27,8 @@ export async function ballot(u:Row|null){
 }
 export async function start(body:Row,u:Row){
  const track=numeric(body.track),t=await must("tracks",track);if(!t.public||t.owner===u.id)fail(404,"Not found.");
- await ref("track_listens",u.id+"_"+track).set({user:u.id,track,started:Date.now()});
+ // One listen per member at a time: starting another song replaces the running timer.
+ await ref("track_listens",String(u.id)).set({user:u.id,track,started:Date.now()});
  return {seconds:LISTEN_SECONDS}
 }
 export async function vote(body:Row,u:Row){
@@ -35,13 +36,13 @@ export async function vote(body:Row,u:Row){
  await firebase().db.runTransaction(async tx=>{
   await active(tx,u);
   const t=await must("tracks",track,tx);if(!t.public||t.owner===u.id)fail(404,"Not found.");
-  const listen=await tx.get(ref("track_listens",key)),old=await tx.get(ref("track_votes",key)),score=await tx.get(ref("track_scores",track));
+  const listen=await tx.get(ref("track_listens",String(u.id))),old=await tx.get(ref("track_votes",key)),score=await tx.get(ref("track_scores",track));
   if(old.exists)fail(400,"You already rated this track.");
-  if(!listen.exists||Date.now()-listen.data()!.started<LISTEN_SECONDS*1000)fail(400,"Listen for at least "+LISTEN_SECONDS+" seconds before rating.");
+  if(!listen.exists||listen.data()!.track!==track||Date.now()-listen.data()!.started<LISTEN_SECONDS*1000)fail(400,"Listen for at least "+LISTEN_SECONDS+" seconds before rating.");
   const s=score.data()||{id:track,track,likes:0,dislikes:0};
   tx.create(ref("track_votes",key),{user:u.id,track,liked,created:stamp()});
   tx.set(ref("track_scores",track),{...s,likes:s.likes+(liked?1:0),dislikes:s.dislikes+(liked?0:1)});
-  tx.delete(ref("track_listens",key));
+  tx.delete(ref("track_listens",String(u.id)));
  });
  return {saved:true}
 }

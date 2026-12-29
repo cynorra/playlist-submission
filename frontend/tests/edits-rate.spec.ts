@@ -59,6 +59,27 @@ test("sharing points, invite reward and listen-then-rate",async({page})=>{
  expect((await host.call("rate/")).body.yours.find((t:any)=>t.id===track.body.id).likes).toBe(1);
  expect((await guest.call("edits/mine/")).body.balance).toBe(0);
 
+ // Screen rule: coming back early discards the attempt, staying away long enough asks the question.
+ const second=await host.call("tracks/","POST",{title:"Night "+n,genre:"Phonk",spotify_url:"https://open.spotify.com/track/"+n.padEnd(22,"f"),discoverable:true});
+ expect(second.status).toBe(201);
+ await page.clock.install();
+ await page.goto(base+"/login");await page.getByLabel("Username").fill("edit_guest_"+n);await page.getByLabel("Password").fill(password);
+ await page.getByRole("button",{name:"Sign in"}).click();await page.waitForURL("**/playlists");
+ await page.context().route("https://open.spotify.com/**",r=>r.fulfill({body:"spotify"}));
+ await page.goto(base+"/rate");await expect(page.getByRole("heading",{name:"Night "+n})).toBeVisible();
+ const away=async(seconds:number)=>{
+  const popup=page.waitForEvent("popup");await page.getByRole("link",{name:"Listen on Spotify"}).click();const tab=await popup;
+  await expect(page.getByRole("status").filter({hasText:"stay there"})).toBeVisible();
+  await page.evaluate(()=>{Object.defineProperty(document,"visibilityState",{configurable:true,get:()=>"hidden"});window.dispatchEvent(new Event("blur"))});
+  await page.clock.fastForward(seconds*1000);
+  await page.evaluate(()=>{Object.defineProperty(document,"visibilityState",{configurable:true,get:()=>"visible"});document.hasFocus=()=>true;window.dispatchEvent(new Event("focus"))});
+  await tab.close();
+ };
+ await away(10);await expect(page.getByText("You came back too soon.")).toBeVisible();
+ await expect(page.getByRole("button",{name:"I liked it"})).toHaveCount(0);
+ await away(36);await expect(page.getByRole("button",{name:"I liked it"})).toBeVisible();
+ await page.context().clearCookies();
+
  const errors:string[]=[];page.on("pageerror",e=>errors.push(e.message));
  await page.goto(base+"/edits");await expect(page.getByRole("heading",{name:"Drift "+n})).toBeVisible();
  await expect(page.getByRole("link",{name:"Join free to earn points"})).toBeVisible();
