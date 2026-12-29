@@ -1,9 +1,10 @@
 "use client";
 import {useCallback,useEffect,useState,FormEvent} from "react";
 import Link from "next/link";
+import Contest,{type ContestInfo} from "./contest";
 
 type Track={id:number;user:number;user_name:string;title:string;genre:string;spotify_url:string;sound:string;team:boolean;until:string};
-type Board={points:{post:number;feature:number;referral:number};days:number;tracks:Track[];editors:{id:number;user:number;user_name:string;link:string}[];top:{user:number;user_name:string;total:number;posts:number}[]};
+type Board={contest:ContestInfo|null;points:{post:number;feature:number;referral:number};days:number;tracks:Track[];editors:{id:number;user:number;user_name:string;link:string}[];top:{user:number;user_name:string;total:number;posts:number}[]};
 type Mine={balance:number;total:number;posts:{id:number;track_title:string;url:string;platform:string;status:string;note:string}[]};
 type Me={id:number;admin?:boolean};
 
@@ -31,6 +32,8 @@ export default function Edits(){
 
   {me&&<><h2>Invite editors and artists</h2><p>When someone joins through your link and their first video is approved, you get {board.points.referral} points.</p>
    <p style={{overflowWrap:"anywhere"}}><code>{location.origin+"/edits?ref="+me.id}</code> <button type="button" className="secondary compact" onClick={()=>navigator.clipboard.writeText(location.origin+"/edits?ref="+me.id).then(()=>setNotice("Invite link copied."))}>Copy link</button></p></>}
+
+  <Contest contest={board.contest} me={me} csrf={csrf} reload={load}/>
 
   <h2>Tracks to edit this week</h2>
   {!board.tracks.length&&<p>No track is featured right now. Check back soon.</p>}

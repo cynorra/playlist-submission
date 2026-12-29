@@ -11,7 +11,7 @@ export default function Page(){return <LegalPage title="Privacy policy" updated=
 <ul>
 <li><strong>Account:</strong> username, email address and sign-in credentials. Passwords are handled by Firebase Authentication; we do not store them.</li>
 <li><strong>Profile and listings:</strong> display name, bio, genres, country, playlist and track links and descriptions.</li>
-<li><strong>Activity:</strong> submissions, decisions, feedback, messages, saved items, follows, notifications, reports and ownership-verification evidence; and, if you use sharing points, your video links, points, featured spots, who invited you and your song ratings. An invite code is kept in your browser until you send a first video. Your username, points total and featured spots are shown publicly.</li>
+<li><strong>Activity:</strong> submissions, decisions, feedback, messages, saved items, follows, notifications, reports and ownership-verification evidence; and, if you use sharing points, your video links, points, featured spots, who invited you, your song ratings and contest placings (shown publicly with your videos). An invite code is kept in your browser until you send a first video. Your username, points total and featured spots are shown publicly.</li>
 <li><strong>Security data:</strong> short-lived counters used to limit abusive request rates, and server logs kept by our hosting provider.</li>
 </ul>
 <h2>Why we use it</h2>

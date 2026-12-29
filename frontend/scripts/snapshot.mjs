@@ -7,7 +7,7 @@ import {dirname} from "node:path";
 const PORT=3111,base="http://127.0.0.1:"+PORT,DAY=86_400_000;
 const launchDate=process.env.GUIDES_LAUNCH_DATE||"";
 const launch=/^\d{4}-\d{2}-\d{2}$/.test(launchDate)?Date.parse(launchDate+"T00:00:00Z"):NaN;
-const fixed=["/","/about","/contact","/editorial-policy","/privacy","/terms","/community","/guides","/edits","/rate","/playlists","/discovery","/tools","/join","/login","/artist","/curator","/profile","/messages","/notifications","/saved","/collections","/smart-links","/moderation","/forgot-password","/reset-password","/verify-email","/member-shell"];
+const fixed=["/","/about","/contact","/editorial-policy","/privacy","/terms","/community","/guides","/edits","/rate","/winners","/playlists","/discovery","/tools","/join","/login","/artist","/curator","/profile","/messages","/notifications","/saved","/collections","/smart-links","/moderation","/forgot-password","/reset-password","/verify-email","/member-shell"];
 
 cpSync(".next/static",".next/standalone/.next/static",{recursive:true});
 cpSync("public",".next/standalone/public",{recursive:true});

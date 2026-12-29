@@ -10,6 +10,8 @@ export default function Page(){return <><PublicHeader/><article className="artic
 <h1>Make an edit. Earn a spot.</h1>
 <p>Independent artists put a track up here. You make a short video with it for TikTok, Instagram Reels or YouTube Shorts, send us the link, and earn points once a moderator has checked it. Points buy a week of visibility on this page, for your own track or for your editor profile.</p>
 <Edits/>
+<h2>Weekly edit contest</h2>
+<p>One track a week, everyone cuts their own edit to it. The team picks up to three winners, their names stay on the home page for a week and every past winner is listed on the <Link prefetch={false} href="/winners">Winners page</Link>.</p>
 <h2>If you make edits</h2>
 <p>You do not need to release music. Pick a featured track, cut it to your own footage and post it. With enough points you can put your profile in the editor spotlight, where artists looking for someone to work with can find you.</p>
 <h2>If you make music</h2>

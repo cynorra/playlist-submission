@@ -12,6 +12,7 @@ const link=(raw:unknown,hosts:string[],message:string)=>{
  if(u.protocol!=="https:"||u.username||u.password||u.port||!hosts.includes(u.hostname.replace(/^www\./,"")))fail(400,message);
  return u
 };
+export const soundLink=(raw:unknown)=>link(raw,["tiktok.com","instagram.com","youtube.com","youtu.be","soundcloud.com","drive.google.com","dropbox.com"],"Add a TikTok, Instagram, YouTube, SoundCloud, Google Drive or Dropbox link where editors can get the audio.").href;
 export function videoLink(raw:unknown){
  const message="Paste the full link of a TikTok video, Instagram reel or YouTube Short.";
  const u=link(raw,["tiktok.com","instagram.com","youtube.com"],message),host=u.hostname.replace(/^www\./,"");
@@ -45,17 +46,18 @@ export async function mine(u:Row){
 export async function submit(body:Row,u:Row){
  verified(u);
  if(body.disclosed!==true)fail(400,"Confirm that your video says it is part of a sharing campaign.");
- const feature=numeric(body.feature),video=videoLink(body.url),invited=body.ref?numeric(body.ref):0;
+ const contest=body.contest?numeric(body.contest):0,feature=contest?0:numeric(body.feature),video=videoLink(body.url),invited=body.ref?numeric(body.ref):0;
  await firebase().db.runTransaction(async tx=>{
   await active(tx,u);
-  const f=await must("edit_features",feature,tx);
-  if(f.kind!=="track"||f.until<=stamp())fail(400,"This track is no longer featured.");
+  const f=contest?await must("contests",contest,tx):await must("edit_features",feature,tx);
+  if(contest){if(f.announced||f.ends<=stamp())fail(400,"This contest has closed.");f.user=f.owner}
+  else if(f.kind!=="track"||f.until<=stamp())fail(400,"This track is no longer featured.");
   if(f.user===u.id)fail(400,"You cannot earn points with your own track.");
   const pending=await tx.get(eq("edit_posts","user",u.id).where("status","==","pending").limit(MAX_PENDING));
   if(pending.docs.length>=MAX_PENDING)fail(400,"Wait until your pending videos are reviewed.");
   await lockFree(tx,video.key);
   const id=newId();lock(tx,video.key,id);
-  tx.create(ref("edit_posts",id),{id,user:u.id,user_name:u.username,track:f.track,track_title:f.title,url:video.url,platform:video.platform,key:video.key,invited_by:invited===u.id?0:invited,status:"pending",note:"",created:stamp()});
+  tx.create(ref("edit_posts",id),{id,user:u.id,user_name:u.username,track:f.track||0,contest,track_title:f.title,url:video.url,platform:video.platform,key:video.key,invited_by:invited===u.id?0:invited,status:"pending",note:"",created:stamp()});
  });
  return {status:"pending"}
 }
@@ -94,7 +96,7 @@ export async function feature(body:Row,u:Row){
  if(kind==="track"){
   if(body.rights!==true)fail(400,"Confirm that you control this music and allow members to use it in short videos.");
   extra.track=numeric(body.track);
-  extra.sound=link(body.sound,["tiktok.com","instagram.com","youtube.com","youtu.be","soundcloud.com","drive.google.com","dropbox.com"],"Add a TikTok, Instagram, YouTube, SoundCloud, Google Drive or Dropbox link where editors can get the audio.").href;
+  extra.sound=soundLink(body.sound);
  }else extra.link=link(body.link,["tiktok.com","instagram.com","youtube.com"],"Add the link to your TikTok, Instagram or YouTube profile.").href;
  // The site team can add picks without points; they are labelled as such.
  const cost=u.admin&&kind==="track"?0:POINTS.feature;

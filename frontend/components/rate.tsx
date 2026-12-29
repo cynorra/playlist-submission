@@ -1,6 +1,7 @@
 "use client";
 import {useCallback,useEffect,useRef,useState} from "react";
 import Link from "next/link";
+import ShareCard from "./share-card";
 
 type Track={id:number;owner_name:string;title:string;genre:string;spotify_url:string};
 type Ballot={seconds:number;queue:Track[];top:(Track&{likes:number})[];yours:{id:number;title:string;likes:number;dislikes:number}[]};
@@ -45,6 +46,6 @@ export default function Rate(){
    {phase==="done"&&<><p><strong>Did you like it?</strong></p><div className="hero-actions"><button type="button" className="primary compact" disabled={busy} onClick={()=>vote(true)}>I liked it</button><button type="button" className="secondary compact" disabled={busy} onClick={()=>vote(false)}>Not for me</button></div></>}
   </div>:<p>No new songs to rate right now. Check back soon.</p>}
   {!!ballot.top.length&&<><h2>Most liked</h2><ol>{ballot.top.map(t=><li key={t.id}><a href={t.spotify_url} target="_blank" rel="noreferrer">{t.title}</a> by {t.owner_name}: {t.likes} likes</li>)}</ol></>}
-  {!!ballot.yours.length&&<><h2>How your tracks are doing</h2><ul>{ballot.yours.map(t=><li key={t.id}>{t.title}: {t.likes} liked, {t.dislikes} not for them</li>)}</ul></>}
+  {!!ballot.yours.length&&<><h2>How your tracks are doing</h2><p className="muted">A share card appears once a track has five ratings.</p><ul>{ballot.yours.map(t=><li key={t.id}>{t.title}: {t.likes} liked, {t.dislikes} not for them{t.likes+t.dislikes>=5&&<> <ShareCard big={Math.round(100*t.likes/(t.likes+t.dislikes))+"%"} line="of listeners liked my song" detail={t.title+" · "+(t.likes+t.dislikes)+" ratings"} path="/rate"/></>}</li>)}</ul></>}
  </>
 }

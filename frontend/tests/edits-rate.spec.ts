@@ -59,6 +59,26 @@ test("sharing points, invite reward and listen-then-rate",async({page})=>{
  expect((await host.call("rate/")).body.yours.find((t:any)=>t.id===track.body.id).likes).toBe(1);
  expect((await guest.call("edits/mine/")).body.balance).toBe(0);
 
+ // Weekly contest: admin starts it, a member enters, the entry is approved and announced.
+ const start={title:"Week "+n,spotify_url:"https://open.spotify.com/track/"+n.padEnd(22,"g"),sound:"https://soundcloud.com/x/y"};
+ expect((await guest.call("edits/contest/","POST",start)).status).toBe(403);
+ // A contest left open by an earlier run would block this one.
+ const open=(await host.call("edits/")).body.contest;
+ if(!open)expect((await host.call("edits/contest/","POST",start)).status).toBe(201);
+ const contest=(await guest.call("edits/")).body.contest;
+ expect((await host.call("edits/contest/","POST",start)).status).toBe(400);
+ expect((await guest.call("edits/submit/","POST",{contest:contest.id,url:video(7),disclosed:true})).status).toBe(201);
+ await approve();
+ const entry=(await host.call("edits/entries/")).body.find((x:any)=>x.user_name==="edit_guest_"+n);
+ expect((await guest.call("edits/entries/")).status).toBe(403);
+ expect((await host.call("edits/announce/","POST",{contest:contest.id,posts:[entry.id,entry.id]})).status).toBe(400);
+ expect((await host.call("edits/announce/","POST",{contest:contest.id,posts:[entry.id]})).status).toBe(200);
+ expect((await guest.call("winners/?latest=1")).body.contests[0].winners[0].user).toBe(guest.id);
+ expect((await guest.call("winners/?editor="+guest.id)).body.editor.videos.length).toBeGreaterThan(0);
+ expect((await guest.call("edits/submit/","POST",{contest:contest.id,url:video(8),disclosed:true})).status).toBe(400);
+ await page.goto(base+"/");await expect(page.getByRole("heading",{name:"This week’s winning edits"})).toBeVisible();
+ await page.goto(base+"/winners?editor="+guest.id);await expect(page.getByRole("heading",{name:"edit_guest_"+n})).toBeVisible();
+
  // Screen rule: coming back early discards the attempt, staying away long enough asks the question.
  const second=await host.call("tracks/","POST",{title:"Night "+n,genre:"Phonk",spotify_url:"https://open.spotify.com/track/"+n.padEnd(22,"f"),discoverable:true});
  expect(second.status).toBe(201);
@@ -66,6 +86,11 @@ test("sharing points, invite reward and listen-then-rate",async({page})=>{
  await page.goto(base+"/login");await page.getByLabel("Username").fill("edit_guest_"+n);await page.getByLabel("Password").fill(password);
  await page.getByRole("button",{name:"Sign in"}).click();await page.waitForURL("**/playlists");
  await page.context().route("https://open.spotify.com/**",r=>r.fulfill({body:"spotify"}));
+ // The winner can download a story-sized share card.
+ await page.goto(base+"/winners?editor="+guest.id);
+ const download=page.waitForEvent("download");await page.getByRole("button",{name:"Get share card"}).first().click();
+ await (await download).saveAs(test.info().outputPath("share-card.png"));
+ if(process.env.PB_CARD_COPY)await (await download).saveAs(process.env.PB_CARD_COPY);
  await page.goto(base+"/rate");await expect(page.getByRole("heading",{name:"Night "+n})).toBeVisible();
  const away=async(seconds:number)=>{
   const popup=page.waitForEvent("popup");await page.getByRole("link",{name:"Listen on Spotify"}).click();const tab=await popup;
@@ -85,7 +110,8 @@ test("sharing points, invite reward and listen-then-rate",async({page})=>{
  await expect(page.getByRole("link",{name:"Join free to earn points"})).toBeVisible();
  await page.goto(base+"/rate");await expect(page.getByRole("heading",{name:"Listen, then say what you think."})).toBeVisible();
  await page.setViewportSize({width:360,height:740});
- for(const path of ["/edits","/rate"]){await page.goto(base+path);await page.waitForLoadState("networkidle");expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),path).toBe(true)}
+ for(const path of ["/edits","/rate","/winners"]){await page.goto(base+path);await page.waitForLoadState("networkidle");expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),path).toBe(true)}
  expect(errors).toEqual([]);
  expect((await guest.call("account/delete/","POST",{password,confirmation:"DELETE"})).status).toBe(200);
+ expect((await host.call("winners/")).body.contests.some((c:any)=>c.winners.some((w:any)=>w.user===guest.id))).toBe(false);
 });

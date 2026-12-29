@@ -1,6 +1,7 @@
 import "server-only";
 import {z} from "zod";
 import {active,authRest,data,eq,fail,firebase,get,keyRef,lock,lockFree,me,must,newId,parse,pass,publicListing,query,ref,stamp,str,type Row} from "./core";
+import {forgetWinner} from "./contests";
 import {FieldValue} from "./rest";
 import {submissionView,messageView} from "./activity";
 const registration=z.object({username:str(40,3).regex(/^[A-Za-z0-9_.-]+$/),email:z.string().trim().toLowerCase().email().max(254),password:pass,curator:z.boolean().default(false)});
@@ -85,7 +86,7 @@ export async function deleteAccount(body:Row,u:Row){
  await clean(qs.submissions,r=>["submission:"+r.track+":"+r.playlist]);await clean(qs.messages);await clean(qs.favorites);await clean(qs.following);await clean(qs.followers);
  await clean(qs.collections,r=>["collection:"+u.id+":"+r.title.toLowerCase()]);await clean(qs.smart_links,r=>["slug:"+r.slug]);await clean(qs.notifications);
  await clean(qs.reports,r=>["report:"+r.reporter+":"+r.kind+":"+r.target]);await clean(qs.verifications,r=>["verification:"+r.playlist]);
- await clean(qs.edit_posts,r=>r.status==="rejected"?[]:[r.key]);await clean(qs.edit_features);await clean(qs.edit_scores);await clean(qs.track_votes);await clean(qs.track_listens);
+ await clean(qs.edit_posts,r=>r.status==="rejected"?[]:[r.key]);await clean(qs.edit_features);await clean(qs.edit_scores);await forgetWinner(u.id);await clean(qs.track_votes);await clean(qs.track_listens);
  await clean(qs.playlists,r=>["playlist:"+r.spotify_url]);await clean(qs.tracks,r=>["track:"+u.id+":"+r.spotify_url]);
  // Auth has no Firestore distributed transaction. If final cleanup fails, inert profile can be purged by operator.
  await auth.deleteUser(u.uid);const finish=db.batch();finish.delete(ref("identities",u.uid));finish.delete(ref("profiles",u.id));finish.delete(keyRef(usernameKey(u.username)));await finish.commit();

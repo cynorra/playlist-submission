@@ -6,6 +6,7 @@ import * as l from "./library";
 import * as m from "./moderation";
 import * as e from "./edits";
 import * as v from "./votes";
+import * as k from "./contests";
 import * as accounts from "./accounts";
 export type Result={body:unknown;status?:number;idToken?:string;clearSession?:boolean};
 const ok=(body:unknown,status=200):Result=>({body,status});
@@ -43,7 +44,8 @@ export async function dispatch(path:string[],method:string,p:URLSearchParams,bod
   fail(404,"Not found.");
  }
  if(method==="GET"&&["profiles","public-links","indexable-content"].includes(name))return ok(await publicRead(path,p));
- if(name==="edits"&&!id&&method==="GET")return ok(await e.board());
+ if(name==="edits"&&!id&&method==="GET")return ok({...await e.board(),contest:await k.current()});
+ if(name==="winners"&&!id&&method==="GET")return ok(await k.winners(p));
  if(name==="rate"&&!id&&method==="GET")return ok(await v.ballot(u));
  const user=requireUser(u);
  if(name==="edits"&&!action){
@@ -51,6 +53,9 @@ export async function dispatch(path:string[],method:string,p:URLSearchParams,bod
   if(id==="submit"&&method==="POST")return ok(await e.submit(body,user),201);
   if(id==="feature"&&method==="POST")return ok(await e.feature(body,user),201);
   if(id==="remove"&&method==="POST")return ok(await e.unfeature(body,user));
+  if(id==="contest"&&method==="POST")return ok(await k.create(body,user),201);
+  if(id==="entries"&&method==="GET")return ok(await k.entries(user));
+  if(id==="announce"&&method==="POST")return ok(await k.announce(body,user));
  }
  if(name==="rate"&&!action&&method==="POST"){
   if(id==="start")return ok(await v.start(body,user));
